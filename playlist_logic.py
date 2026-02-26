@@ -159,7 +159,14 @@ def search_songs(
     query: str,
     field: str = "artist",
 ) -> List[Song]:
-    """Return songs matching the query on a given field."""
+    """Return songs matching the query on a given field.
+
+    The comparison is case-insensitive and looks for the query as a
+    substring of the field value. Previously the logic accidentally
+    reversed the containment check (value in q) which meant only exact or
+    query-values longer than the field could match; partial searches like
+    "dj" against "dj calm" would fail.
+    """
     if not query:
         return songs
 
@@ -168,7 +175,8 @@ def search_songs(
 
     for song in songs:
         value = str(song.get(field, "")).lower()
-        if value and value in q:
+        # check that the normalized query appears in the normalized value
+        if value and q in value:
             filtered.append(song)
 
     return filtered
