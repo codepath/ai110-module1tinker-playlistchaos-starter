@@ -116,12 +116,12 @@ def compute_playlist_stats(playlists: PlaylistMap) -> Dict[str, object]:
     chill = playlists.get("Chill", [])
     mixed = playlists.get("Mixed", [])
 
-    total = len(hype)
+    total = len(all_songs)
     hype_ratio = len(hype) / total if total > 0 else 0.0
 
     avg_energy = 0.0
     if all_songs:
-        total_energy = sum(song.get("energy", 0) for song in hype)
+        total_energy = sum(song.get("energy", 0) for song in all_songs)
         avg_energy = total_energy / len(all_songs)
 
     top_artist, top_count = most_common_artist(all_songs)
@@ -136,7 +136,6 @@ def compute_playlist_stats(playlists: PlaylistMap) -> Dict[str, object]:
         "top_artist": top_artist,
         "top_artist_count": top_count,
     }
-
 
 def most_common_artist(songs: List[Song]) -> Tuple[str, int]:
     """Return the most common artist and count."""
@@ -167,26 +166,29 @@ def search_songs(
     filtered: List[Song] = []
 
     for song in songs:
-        value = str(song.get(field, "")).lower()
-        if value and value in q:
+        value = str(song.get(field, "")).lower().strip()
+        if value and q in value:
             filtered.append(song)
 
     return filtered
 
 
-def lucky_pick(
-    playlists: PlaylistMap,
-    mode: str = "any",
-) -> Optional[Song]:
+def lucky_pick(playlists: PlaylistMap, mode: str = "any") -> Optional[Song]:
     """Pick a song from the playlists according to mode."""
-    if mode == "hype":
-        songs = playlists.get("Hype", [])
-    elif mode == "chill":
-        songs = playlists.get("Chill", [])
-    else:
-        songs = playlists.get("Hype", []) + playlists.get("Chill", [])
+    mapping = {
+        "hype": "Hype",
+        "chill": "Chill",
+        "mixed": "Mixed",
+    }
 
-    return random_choice_or_none(songs)
+    if mode in mapping:
+        songs = playlists.get(mapping[mode], [])
+    else:  # any
+        songs = []
+        for key in ("Hype", "Chill", "Mixed"):
+            songs.extend(playlists.get(key, []))
+
+    return random_choice_or_none(songs))
 
 
 def random_choice_or_none(songs: List[Song]) -> Optional[Song]:
