@@ -198,6 +198,7 @@ def random_choice_or_none(songs: List[Song]) -> Optional[Song]:
 
 def history_summary(history: List[Song]) -> Dict[str, int]:
     """Return a summary of moods seen in the history."""
+    # Track how many song belongs to each mood category
     counts = {"Hype": 0, "Chill": 0, "Mixed": 0}
     for song in history:
         mood = song.get("mood", "Mixed")
