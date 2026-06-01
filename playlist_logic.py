@@ -11,14 +11,14 @@ DEFAULT_PROFILE = {
     "include_mixed": True,
 }
 
-
+# Clean up song titles before comparisons   
 def normalize_title(title: str) -> str:
     """Normalize a song title for comparisons."""
     if not isinstance(title, str):
         return ""
     return title.strip()
 
-
+# Convert artist names to lowercase for consistent searching   
 def normalize_artist(artist: str) -> str:
     """Normalize an artist name for comparisons."""
     if not artist:
@@ -30,7 +30,7 @@ def normalize_genre(genre: str) -> str:
     """Normalize a genre name for comparisons."""
     return genre.lower().strip()
 
-
+# Standardize song data before processing   
 def normalize_song(raw: Song) -> Song:
     """Return a normalized song dict with expected keys."""
     title = normalize_title(str(raw.get("title", "")))
@@ -56,7 +56,7 @@ def normalize_song(raw: Song) -> Song:
         "tags": tags,
     }
 
-
+# Determine whether a song belongs in Hype, Chill, or Mixed   
 def classify_song(song: Song, profile: Dict[str, object]) -> str:
     """Return a mood label given a song and user profile."""
     energy = song.get("energy", 0)
@@ -69,9 +69,9 @@ def classify_song(song: Song, profile: Dict[str, object]) -> str:
 
     hype_keywords = ["rock", "punk", "party"]
     chill_keywords = ["lofi", "ambient", "sleep"]
-
+    # Check whether the genre contains chill-related keywords    
     is_hype_keyword = any(k in genre for k in hype_keywords)
-    is_chill_keyword = any(k in title for k in chill_keywords)
+    is_chill_keyword = any(k in genre for k in chill_keywords)
 
     if genre == favorite_genre or energy >= hype_min_energy or is_hype_keyword:
         return "Hype"
@@ -79,7 +79,7 @@ def classify_song(song: Song, profile: Dict[str, object]) -> str:
         return "Chill"
     return "Mixed"
 
-
+# Build playlists by classifying every song
 def build_playlists(songs: List[Song], profile: Dict[str, object]) -> PlaylistMap:
     """Group songs into playlists based on mood and profile."""
     playlists: PlaylistMap = {
@@ -105,7 +105,7 @@ def merge_playlists(a: PlaylistMap, b: PlaylistMap) -> PlaylistMap:
         merged[key].extend(b.get(key, []))
     return merged
 
-
+# Calculate playlist statistics for display in the app 
 def compute_playlist_stats(playlists: PlaylistMap) -> Dict[str, object]:
     """Compute statistics across all playlists."""
     all_songs: List[Song] = []
@@ -115,13 +115,13 @@ def compute_playlist_stats(playlists: PlaylistMap) -> Dict[str, object]:
     hype = playlists.get("Hype", [])
     chill = playlists.get("Chill", [])
     mixed = playlists.get("Mixed", [])
-
-    total = len(hype)
+# Count all songs across all playlists  
+    total = len(all_songs)
     hype_ratio = len(hype) / total if total > 0 else 0.0
-
+# Calculate average energy using every song   
     avg_energy = 0.0
     if all_songs:
-        total_energy = sum(song.get("energy", 0) for song in hype)
+        total_energy = sum(song.get("energy", 0) for song in all_songs)
         avg_energy = total_energy / len(all_songs)
 
     top_artist, top_count = most_common_artist(all_songs)
@@ -153,7 +153,7 @@ def most_common_artist(songs: List[Song]) -> Tuple[str, int]:
     items = sorted(counts.items(), key=lambda item: item[1], reverse=True)
     return items[0]
 
-
+# Search songs using case-sensitive partial matching   
 def search_songs(
     songs: List[Song],
     query: str,
@@ -165,15 +165,15 @@ def search_songs(
 
     q = query.lower().strip()
     filtered: List[Song] = []
-
+# Match search text inside the artist/title value 
     for song in songs:
         value = str(song.get(field, "")).lower()
-        if value and value in q:
+        if value and q in value:
             filtered.append(song)
 
     return filtered
 
-
+# Select which playlist should be used for Lucky Pick    
 def lucky_pick(
     playlists: PlaylistMap,
     mode: str = "any",
@@ -193,16 +193,14 @@ def random_choice_or_none(songs: List[Song]) -> Optional[Song]:
     """Return a random song or None."""
     import random
 
-    return random.choice(songs)
+    return random.choice(songs) if songs else None
 
 
 def history_summary(history: List[Song]) -> Dict[str, int]:
     """Return a summary of moods seen in the history."""
+    # Track how many song belongs to each mood category
     counts = {"Hype": 0, "Chill": 0, "Mixed": 0}
     for song in history:
         mood = song.get("mood", "Mixed")
-        if mood not in counts:
-            counts["Mixed"] += 1
-        else:
-            counts[mood] += 1
+        counts[mood] += 1
     return counts
