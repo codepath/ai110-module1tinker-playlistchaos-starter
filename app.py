@@ -12,6 +12,8 @@ from playlist_logic import (
     search_songs,
 )
 
+GENRE_OPTIONS = ["rock", "lofi", "pop", "jazz", "electronic", "ambient", "other"]
+
 
 def init_state():
     """Initialize Streamlit session state."""
@@ -212,7 +214,7 @@ def profile_sidebar():
 
     profile["favorite_genre"] = st.sidebar.selectbox(
         "Favorite genre",
-        options=["rock", "lofi", "pop", "jazz", "electronic", "ambient", "other"],
+        options=GENRE_OPTIONS,
         index=0,
     )
 
@@ -232,7 +234,7 @@ def add_song_sidebar():
     artist = st.sidebar.text_input("Artist")
     genre = st.sidebar.selectbox(
         "Genre",
-        options=["rock", "lofi", "pop", "jazz", "electronic", "ambient", "other"],
+        options=GENRE_OPTIONS,
     )
     energy = st.sidebar.slider("Energy", min_value=1, max_value=10, value=5)
     tags_text = st.sidebar.text_input("Tags (comma separated)")
@@ -242,13 +244,13 @@ def add_song_sidebar():
         tags = [t for t in raw_tags if t]
 
         song: Song = {
-            "title": title,
-            "artist": artist,
-            "genre": genre,
+            "title": title.strip(),
+            "artist": artist.strip(),
+            "genre": genre.strip().lower(),
             "energy": energy,
             "tags": tags,
         }
-        if title and artist:
+        if song["title"] and song["artist"]:
             normalized = normalize_song(song)
             all_songs = st.session_state.songs[:]
             all_songs.append(normalized)
@@ -332,8 +334,8 @@ def stats_section(playlists):
 
     col4, col5, col6 = st.columns(3)
     col4.metric("Mixed songs", stats["mixed_count"])
-    col5.metric("Hype ratio", f"{stats['hype_ratio']:.2f}")
-    col6.metric("Average energy", f"{stats['avg_energy']:.2f}")
+    col5.metric("Hype ratio", f"{stats['hype_ratio']:.1f}%")
+    col6.metric("Average energy", f"{stats['avg_energy']:.1f}")
 
     top_artist = stats["top_artist"]
     if top_artist:
