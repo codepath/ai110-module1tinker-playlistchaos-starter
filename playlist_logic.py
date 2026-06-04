@@ -160,19 +160,16 @@ def search_songs(
     field: str = "artist",
 ) -> List[Song]:
     """Return songs matching the query on a given field."""
-    if not query:
+    normalized_query = query.strip().lower()
+
+    if not normalized_query:
         return songs
 
-    q = query.lower().strip()
-    filtered: List[Song] = []
-
-    for song in songs:
-        value = str(song.get(field, "")).lower()
-        if q in value:
-            filtered.append(song)
-
-    return filtered
-
+    return [
+        song
+        for song in songs
+        if normalized_query in str(song.get(field, "")).strip().lower()
+    ]
 
 def lucky_pick(
     playlists: PlaylistMap,
