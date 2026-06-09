@@ -1,5 +1,17 @@
 # Playlist Chaos
 
+## TF Weekly Task Summary
+
+The main goal of this tinker is to help students use AI as a debugging tool, not just a code generator. They should practice understanding the code first, checking whether the app behaves the way they expect, and making deliberate changes instead of trusting every AI suggestion automatically.
+
+The part students may struggle with most is knowing where to start. A good way in is to try the app, decide what should happen, and look for moments where the actual behavior does not match that expectation. That gives them a specific bug to investigate instead of a vague feeling that the whole app is broken.
+
+AI is most helpful here when it is used to explain code, clarify Python behavior, or walk through why a function might behave unexpectedly. A useful prompt would be: "I expected this search to return a result, but it didn't. Here is the function I think is responsible. Can you explain what this code is doing and why it might not match what I expected?"
+
+AI can also be misleading, especially when it suggests refactors that make the code harder to read or fixes that change more than necessary. Students should treat AI responses as suggestions, not answers, and test whether the explanation actually matches what they observed.
+
+If I were guiding a student, I would ask what they expected, what actually happened, and which part feels most confusing. That usually helps them narrow the issue and ask better questions. One of the biggest takeaways from this task is that AI works best when students use it to support their thinking, not replace it.
+
 Your AI assistant tried to build a smart playlist generator. The app runs, but some of the behavior is unpredictable. Your task is to explore the app, investigate the code, and use an AI assistant to debug and improve it.
 
 This activity is your first chance to practice AI-assisted debugging on a codebase that is slightly messy, slightly mysterious, and intentionally imperfect.
