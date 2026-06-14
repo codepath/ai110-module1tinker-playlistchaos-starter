@@ -1,3 +1,6 @@
+import profile
+
+from pandas import options
 import streamlit as st
 
 from playlist_logic import (
@@ -210,11 +213,15 @@ def profile_sidebar():
             value=int(profile.get("chill_max_energy", 3)),
         )
 
+    # BUG FIXED: favorite_genre selectbox ignores current value and always defaults to "rock" — should use current value if present
+    options = ["rock", "lofi", "pop", "jazz", "electronic", "ambient", "other"]
+    current = profile.get("favorite_genre", "rock")
     profile["favorite_genre"] = st.sidebar.selectbox(
         "Favorite genre",
-        options=["rock", "lofi", "pop", "jazz", "electronic", "ambient", "other"],
-        index=0,
+        options=options,
+        index=options.index(current) if current in options else 0,
     )
+
 
     profile["include_mixed"] = st.sidebar.checkbox(
         "Include Mixed playlist in views",
