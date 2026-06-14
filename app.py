@@ -368,7 +368,8 @@ def history_section():
     if show_details:
         for song in history:
             st.write(
-                f"{song.get('mood', '?')}: {song['title']} by {song['artist']}"
+                # BUG FIXED: history song display crashes if 'mood' is missing — should use get with default value
+                f"{song.get('mood', '?')}: {song.get('title', '?')} by {song.get('artist', '?')}"
             )
 
 
@@ -399,7 +400,7 @@ def main():
     songs = st.session_state.songs
 
     base_playlists = build_playlists(songs, profile)
-    merged_playlists = merge_playlists(base_playlists, {})
+    merged_playlists = base_playlists # BUG FIXED: Cleaner to have base_playlists instead of merged_playlists with an empty dict
 
     playlist_tabs(merged_playlists)
     st.divider()

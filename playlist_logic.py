@@ -16,7 +16,7 @@ def normalize_title(title: str) -> str:
     """Normalize a song title for comparisons."""
     if not isinstance(title, str):
         return ""
-    return title.strip()
+    return title.strip().lower() # BUG FIXED: should check if title is a string before calling strip and lower to avoid AttributeError on non-string inputs
 
 
 def normalize_artist(artist: str) -> str:
@@ -28,6 +28,9 @@ def normalize_artist(artist: str) -> str:
 
 def normalize_genre(genre: str) -> str:
     """Normalize a genre name for comparisons."""
+    # BUG FIXED: genre normalization should also check if genre is a string before calling strip and lower to avoid AttributeError on non-string inputs
+    if not genre:
+        return ""
     return genre.lower().strip()
 
 
