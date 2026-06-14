@@ -101,7 +101,7 @@ def merge_playlists(a: PlaylistMap, b: PlaylistMap) -> PlaylistMap:
     """Merge two playlist maps into a new map."""
     merged: PlaylistMap = {}
     for key in set(list(a.keys()) + list(b.keys())):
-        merged[key] = a.get(key, [])
+        merged[key] = list(a.get(key, []))   # BUG FIXED: should use get with default empty list to avoid KeyError if key is missing
         merged[key].extend(b.get(key, []))
     return merged
 
@@ -154,11 +154,10 @@ def most_common_artist(songs: List[Song]) -> Tuple[str, int]:
     return items[0]
 
 
+
 # REFRACTORED SEARCH_SONGS FUNCTION WITH FIELD PARAMETER AND BUG FIXES
 # BUG FIXES:
-# 1. Case-insensitive matching: both query and field value are lowercased before comparison
-# 2. Substring matching: use "in" to check if query is contained in the field value
-# 3. Field parameter: allow searching by different fields (artist, title, genre) instead of hardcoding "artist"
+
 def search_songs(
     songs: List[Song],
     query: str,
