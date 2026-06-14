@@ -1,3 +1,6 @@
+import profile
+
+from pandas import options
 import streamlit as st
 
 from playlist_logic import (
@@ -196,25 +199,29 @@ def profile_sidebar():
 
     col1, col2 = st.sidebar.columns(2)
     with col1:
-        profile["hype_min_energy"] = st.sidebar.slider(
+        profile["hype_min_energy"] = st.slider( # BUG FIXED: should update profile with slider value instead of just showing it
             "Hype min energy",
             min_value=1,
             max_value=10,
             value=int(profile.get("hype_min_energy", 7)),
         )
     with col2:
-        profile["chill_max_energy"] = st.sidebar.slider(
+        profile["chill_max_energy"] = st.slider( # BUG FIXED: should update profile with slider value instead of just showing it
             "Chill max energy",
             min_value=1,
             max_value=10,
             value=int(profile.get("chill_max_energy", 3)),
         )
 
+    # BUG FIXED: favorite_genre selectbox ignores current value and always defaults to "rock" — should use current value if present
+    options = ["rock", "lofi", "pop", "jazz", "electronic", "ambient", "other"]
+    current = profile.get("favorite_genre", "rock")
     profile["favorite_genre"] = st.sidebar.selectbox(
         "Favorite genre",
-        options=["rock", "lofi", "pop", "jazz", "electronic", "ambient", "other"],
-        index=0,
+        options=options,
+        index=options.index(current) if current in options else 0,
     )
+
 
     profile["include_mixed"] = st.sidebar.checkbox(
         "Include Mixed playlist in views",
@@ -361,7 +368,8 @@ def history_section():
     if show_details:
         for song in history:
             st.write(
-                f"{song.get('mood', '?')}: {song['title']} by {song['artist']}"
+                # BUG FIXED: history song display crashes if 'mood' is missing — should use get with default value
+                f"{song.get('mood', '?')}: {song.get('title', '?')} by {song.get('artist', '?')}"
             )
 
 
@@ -392,7 +400,7 @@ def main():
     songs = st.session_state.songs
 
     base_playlists = build_playlists(songs, profile)
-    merged_playlists = merge_playlists(base_playlists, {})
+    merged_playlists = base_playlists # BUG FIXED: Cleaner to have base_playlists instead of merged_playlists with an empty dict
 
     playlist_tabs(merged_playlists)
     st.divider()

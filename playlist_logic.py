@@ -16,7 +16,7 @@ def normalize_title(title: str) -> str:
     """Normalize a song title for comparisons."""
     if not isinstance(title, str):
         return ""
-    return title.strip()
+    return title.strip().lower() # BUG FIXED: should check if title is a string before calling strip and lower to avoid AttributeError on non-string inputs
 
 
 def normalize_artist(artist: str) -> str:
@@ -28,6 +28,9 @@ def normalize_artist(artist: str) -> str:
 
 def normalize_genre(genre: str) -> str:
     """Normalize a genre name for comparisons."""
+    # BUG FIXED: genre normalization should also check if genre is a string before calling strip and lower to avoid AttributeError on non-string inputs
+    if not genre:
+        return ""
     return genre.lower().strip()
 
 
@@ -71,7 +74,7 @@ def classify_song(song: Song, profile: Dict[str, object]) -> str:
     chill_keywords = ["lofi", "ambient", "sleep"]
 
     is_hype_keyword = any(k in genre for k in hype_keywords)
-    is_chill_keyword = any(k in title for k in chill_keywords)
+    is_chill_keyword = any(k in genre for k in chill_keywords) # BUG FIXED: should check genre instead of title
 
     if genre == favorite_genre or energy >= hype_min_energy or is_hype_keyword:
         return "Hype"
@@ -101,7 +104,7 @@ def merge_playlists(a: PlaylistMap, b: PlaylistMap) -> PlaylistMap:
     """Merge two playlist maps into a new map."""
     merged: PlaylistMap = {}
     for key in set(list(a.keys()) + list(b.keys())):
-        merged[key] = a.get(key, [])
+        merged[key] = list(a.get(key, []))   # BUG FIXED: should use get with default empty list to avoid KeyError if key is missing
         merged[key].extend(b.get(key, []))
     return merged
 
@@ -116,12 +119,12 @@ def compute_playlist_stats(playlists: PlaylistMap) -> Dict[str, object]:
     chill = playlists.get("Chill", [])
     mixed = playlists.get("Mixed", [])
 
-    total = len(hype)
+    total = len(all_songs) # BUG FIXED: should be len(all_songs) instead of len(hype)
     hype_ratio = len(hype) / total if total > 0 else 0.0
 
     avg_energy = 0.0
     if all_songs:
-        total_energy = sum(song.get("energy", 0) for song in hype)
+        total_energy = sum(song.get("energy", 0) for song in all_songs) # BUG FIXED: should sum energy for all_songs instead of just hype
         avg_energy = total_energy / len(all_songs)
 
     top_artist, top_count = most_common_artist(all_songs)
@@ -154,24 +157,25 @@ def most_common_artist(songs: List[Song]) -> Tuple[str, int]:
     return items[0]
 
 
+
+# REFRACTORED SEARCH_SONGS FUNCTION WITH FIELD PARAMETER AND BUG FIXES
+# BUG FIXES:
+
 def search_songs(
     songs: List[Song],
     query: str,
     field: str = "artist",
 ) -> List[Song]:
-    """Return songs matching the query on a given field."""
-    if not query:
+    """Return songs whose `field` contains `query` (case-insensitive)."""
+    normalized_query = query.lower().strip()
+    if not normalized_query:
         return songs
 
-    q = query.lower().strip()
-    filtered: List[Song] = []
+    return [
+        song for song in songs
+        if normalized_query in str(song.get(field, "")).lower()
+    ]
 
-    for song in songs:
-        value = str(song.get(field, "")).lower()
-        if value and value in q:
-            filtered.append(song)
-
-    return filtered
 
 
 def lucky_pick(
@@ -191,9 +195,9 @@ def lucky_pick(
 
 def random_choice_or_none(songs: List[Song]) -> Optional[Song]:
     """Return a random song or None."""
-    import random
+    import random 
 
-    return random.choice(songs)
+    return random.choice(songs) if songs else None  # BUG FIXED: should return None if songs is empty instead of crashing
 
 
 def history_summary(history: List[Song]) -> Dict[str, int]:
