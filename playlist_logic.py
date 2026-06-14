@@ -154,24 +154,26 @@ def most_common_artist(songs: List[Song]) -> Tuple[str, int]:
     return items[0]
 
 
+# REFRACTORED SEARCH_SONGS FUNCTION WITH FIELD PARAMETER AND BUG FIXES
+# BUG FIXES:
+# 1. Case-insensitive matching: both query and field value are lowercased before comparison
+# 2. Substring matching: use "in" to check if query is contained in the field value
+# 3. Field parameter: allow searching by different fields (artist, title, genre) instead of hardcoding "artist"
 def search_songs(
     songs: List[Song],
     query: str,
     field: str = "artist",
 ) -> List[Song]:
-    """Return songs matching the query on a given field."""
-    if not query:
+    """Return songs whose `field` contains `query` (case-insensitive)."""
+    normalized_query = query.lower().strip()
+    if not normalized_query:
         return songs
 
-    q = query.lower().strip()
-    filtered: List[Song] = []
+    return [
+        song for song in songs
+        if normalized_query in str(song.get(field, "")).lower()
+    ]
 
-    for song in songs:
-        value = str(song.get(field, "")).lower()
-        if value and value in q:
-            filtered.append(song)
-
-    return filtered
 
 
 def lucky_pick(
