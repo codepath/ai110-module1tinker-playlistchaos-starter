@@ -193,9 +193,9 @@ def lucky_pick(
 
 def random_choice_or_none(songs: List[Song]) -> Optional[Song]:
     """Return a random song or None."""
-    import random
+    import random 
 
-    return random.choice(songs)
+    return random.choice(songs) if songs else None  # BUG FIXED: should return None if songs is empty instead of crashing
 
 
 def history_summary(history: List[Song]) -> Dict[str, int]:
